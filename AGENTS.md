@@ -168,14 +168,14 @@ docker compose up --build
 
 - `orchestrator/` completo: modelos, service con decide(), endpoint `POST /orchestrator/propose`.
 - `memory/` completo: modelos Fact/ConversationEntry, SQLAlchemy repository, MemoryService, migración Alembic.
-- `llm_service/` completo: modelos LLMContext/LLMResponse, puerto LLMPort, OllamaClient, LLMService con prompt estructurado y parseo JSON.
+- `llm_service/` completo: modelos LLMContext/LLMResponse, puerto LLMPort, OllamaClient, AnthropicClient (tool calling, `JARVIS_LLM_PROVIDER=anthropic`), LLMService con prompt estructurado y parseo JSON.
 - `devices/` completo: modelos DeviceCommand/DeviceResult, puerto DevicePort, HomeAssistantClient, DeviceService.
 - `api/` completo: ChatService (orquestación LLM→Orchestrator→Memory→Devices), POST /api/chat, dependencias con fakes por default.
 - `infrastructure/database.py`: engine + session factory.
 - Sin auth, sin decisiones reales de riesgo — todo auto-aprobado temporalmente.
 - Postgres y Ollama disponibles en docker-compose.
 - Pipeline real verificado: LLM Service con Ollama `qwen2.5:3b` + Memory Service con Postgres 16 + Orchestrator auto-aprueba + Device Service (HA_TOKEN pendiente).
-- 29 tests pasando, lint limpio (`ruff check .`).
+- 38 tests pasando, lint limpio (`ruff check .`).
 - 6 commits en main (Sprint 0+1, Sprint 2, Sprint 3, Sprint 4, Pipeline e2e, Pipeline real).
 - Postman collection: `jarvis-os.postman_collection.json`.
 - Repo: `git@github.com:DavidSantos004/proyecto_alexa.git`

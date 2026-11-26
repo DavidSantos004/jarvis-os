@@ -83,10 +83,24 @@ curl -X POST localhost:8000/api/chat \
 
 Para que el Device Service llegue a Home Assistant hay que definir `HA_BASE_URL` y `HA_TOKEN`; sin token devuelve un resultado fallido y no intenta la llamada.
 
+## Usar la API de Anthropic
+
+El mismo puerto `LLMPort` sirve para Ollama y para la API de Anthropic; se elige con `JARVIS_LLM_PROVIDER` (`ollama` por defecto, `anthropic` para la API). Con Anthropic el modelo no responde JSON forzado por prompt: se le declara una herramienta `proponer_accion` cuyo esquema es el de `ProposedAction` y la propuesta llega como una llamada a esa herramienta (tool calling nativo). El resto del flujo no cambia: se valida con Pydantic, el orquestador decide y lo inválido se descarta.
+
+```bash
+export JARVIS_LLM_PROVIDER=anthropic
+export ANTHROPIC_API_KEY=sk-ant-...        # nunca va al repo
+export ANTHROPIC_MODEL=claude-sonnet-5-5   # opcional, es el default
+JARVIS_USE_FAKES=false DATABASE_URL=postgresql+psycopg2://jarvis:jarvis@localhost:5432/jarvis_os \
+  uvicorn app.main:app --reload
+```
+
+Si `JARVIS_LLM_PROVIDER=anthropic` y falta `ANTHROPIC_API_KEY`, el arranque falla con un error claro en vez de caerse en la primera petición.
+
 ## Pruebas
 
 ```bash
-python -m pytest -q     # 29 pruebas, sin servicios externos
+python -m pytest -q     # 38 pruebas, sin servicios externos
 ruff check .
 ```
 

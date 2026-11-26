@@ -12,6 +12,32 @@ from app.memory.service import MemoryService
 from app.orchestrator.service import OrchestratorService
 
 USE_FAKES = os.getenv("JARVIS_USE_FAKES", "true").lower() == "true"
+LLM_PROVIDERS = ("ollama", "anthropic")
+
+
+def build_llm_client():
+    """Elige la implementación de LLMPort según JARVIS_LLM_PROVIDER.
+
+    - ollama (default): OllamaClient, modelo local.
+    - anthropic: AnthropicClient con tool calling; exige ANTHROPIC_API_KEY.
+    """
+    provider = os.getenv("JARVIS_LLM_PROVIDER", "ollama").strip().lower()
+    if provider == "ollama":
+        return OllamaClient()
+    if provider == "anthropic":
+        api_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
+        if not api_key:
+            raise RuntimeError(
+                "JARVIS_LLM_PROVIDER=anthropic requiere ANTHROPIC_API_KEY "
+                "en el entorno."
+            )
+        from app.llm_service.anthropic_client import AnthropicClient
+
+        return AnthropicClient(api_key=api_key)
+    raise RuntimeError(
+        f"JARVIS_LLM_PROVIDER desconocido: {provider!r}. "
+        f"Valores válidos: {', '.join(LLM_PROVIDERS)}."
+    )
 
 
 def build_chat_service():
@@ -20,7 +46,7 @@ def build_chat_service():
         memory = MemoryService(_fake_memory_repo())
         devices = _fake_device()
     else:
-        llm = LLMService(OllamaClient())
+        llm = LLMService(build_llm_client())
         memory = MemoryService(SqlAlchemyMemoryRepository())
         devices = DeviceService(HomeAssistantClient())
 
