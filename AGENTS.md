@@ -147,14 +147,14 @@ JARVIS_USE_FAKES=true uvicorn app.main:app --reload
 docker compose up -d db ollama
 alembic upgrade head
 JARVIS_USE_FAKES=false OLLAMA_BASE_URL=http://localhost:11434 \
-  DATABASE_URL=postgresql://jarvis:jarvis@localhost:5432/jarvis_os \
+  DATABASE_URL=postgresql+psycopg2://jarvis:jarvis@localhost:5432/jarvis_os \
   uvicorn app.main:app --reload
 
 # tests (paquete específico)
 python -m pytest tests/test_orchestrator/ -v
 
 # tests con DB real
-DATABASE_URL=postgresql://jarvis:jarvis@localhost:5432/jarvis_os \
+DATABASE_URL=postgresql+psycopg2://jarvis:jarvis@localhost:5432/jarvis_os \
   python -m pytest tests/test_memory/ -v
 
 # lint

@@ -13,7 +13,7 @@ if config.config_file_name is not None:
 
 config.set_main_option("sqlalchemy.url", os.getenv(
     "DATABASE_URL",
-    "postgresql://jarvis:jarvis@localhost:5432/jarvis_os",
+    "postgresql+psycopg2://jarvis:jarvis@localhost:5432/jarvis_os",
 ))
 
 target_metadata = Base.metadata
